@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Klassenübersicht – Mathe-Aufbaukurs</title>
 <link rel="stylesheet" href="assets/fonts.css?v=20261127">
-<link rel="stylesheet" href="assets/kurs.css?v=20261127">
+<link rel="stylesheet" href="assets/kurs.css?v=20261130">
 </head>
 <body>
 <header class="site"><div class="wrap sitebar">
@@ -28,9 +28,19 @@
     <button class="btn" id="cam-start" type="button">Scannen starten</button>
     <button class="btn ghost" id="cam-stop" type="button" hidden>Scannen beenden</button>
     <button class="btn ghost" id="paste-open" type="button">Code einfügen</button>
+    <button class="btn ghost" id="send-open" type="button">An Laptop senden</button>
   </div>
   <div class="lu-cam" hidden><video id="cam" playsinline muted></video><div class="lu-frame" aria-hidden="true"></div></div>
   <p class="lu-toast" role="status" aria-live="polite"></p>
+  <div class="lu-send" hidden>
+    <p><strong>Vom Handy zum Laptop:</strong> Die Codes gehen über das Teilen-Menü (Mail an dich, IServ, AirDrop …). Am Laptop öffnest du diese Seite, tippst auf „Code einfügen“ und fügst den Text ein.</p>
+    <div class="row">
+      <button class="btn" id="send-new" type="button">Neue senden</button>
+      <button class="btn ghost" id="send-all" type="button">Alle senden</button>
+      <button class="btn ghost" id="send-copy" type="button">Nur kopieren</button>
+    </div>
+    <p class="small muted lu-send-info"></p>
+  </div>
   <div class="lu-paste" hidden>
     <label for="paste">Ein oder mehrere Codes (je Zeile einer), z. B. aus IServ-Nachrichten:</label>
     <textarea id="paste" rows="4" placeholder="MAK1~…"></textarea>
@@ -62,7 +72,7 @@
 <section>
   <details class="mehr"><summary>Mehr dazu: Datenschutz und Ablauf</summary>
     <ul>
-      <li>Die Daten liegen nur in <strong>diesem Browser auf diesem Gerät</strong>. Nichts wird an einen Server geschickt. Für ein zweites Gerät: „Sicherung speichern“ und dort „Sicherung laden“.</li>
+      <li>Die Daten liegen nur in <strong>diesem Browser auf diesem Gerät</strong>. Nichts wird an einen Server geschickt. Scannen mit dem Handy, Übersicht am Laptop: am Handy „An Laptop senden“, am Laptop „Code einfügen“. Ein neuerer Stand ersetzt den älteren, ältere werden ignoriert. Alternativ „Sicherung speichern“ und am anderen Gerät „Sicherung laden“.</li>
       <li>Im Code stehen nur der von den Lernenden eingetragene Name (Vorname + Initial empfohlen), die Klasse, das Datum, die begonnenen/geschafften Stufen und die Testergebnisse.</li>
       <li>Ein neuer Scan derselben Person (gleicher Name und Klasse) ersetzt den alten Eintrag.</li>
       <li>Die Kamera braucht die Kurs-Website (https) oder Chrome/Edge. Ohne Kamera: Lernende kopieren den Text unter dem QR-Code und schicken ihn dir, du fügst ihn über „Code einfügen“ ein.</li>
@@ -74,7 +84,7 @@
 <footer class="site-foot"><div class="wrap">Hans-Schwier-Berufskolleg Gelsenkirchen · Fachbereich Umweltschutztechnik · Umwelttechnolog(inn)en</div></footer>
 
 <script src="assets/kurs.js?v=20261127"></script>
-<script src="assets/lernstand.js?v=20261127"></script>
+<script src="assets/lernstand.js?v=20261130"></script>
 <script src="assets/vendor/jsQR.js"></script>
 <script>
 (function(){
@@ -97,7 +107,7 @@ function add(code,quiet){
   if(!o.name)o.name='(ohne Namen)';
   const d=db(),k=keyOf(o),old=d.e[k];
   if(old&&old.date>o.date){if(!quiet)toast(`Älterer Stand von ${o.name} ignoriert (vorhanden: ${K.dDE(old.date)})`);return old}
-  o.scanned=new Date().toISOString();d.e[k]=o;K.save(KEY,d);render();
+  o.scanned=new Date().toISOString();o.code=String(code).trim();d.e[k]=o;K.save(KEY,d);render();
   if(!quiet)toast(`✓ ${o.name} (${o.klasse}) übernommen – Pflicht ${pflicht(o)}/8`,true);
   return o;
 }
@@ -153,9 +163,35 @@ function scan(){
 }
 
 /* ---------- Einfügen ---------- */
-$('#paste-open').onclick=()=>{const p=$('.lu-paste');p.hidden=!p.hidden;if(!p.hidden)$('#paste').focus()};
+$('#paste-open').onclick=()=>{const p=$('.lu-paste');p.hidden=!p.hidden;$('.lu-send').hidden=true;if(!p.hidden)$('#paste').focus()};
 $('#paste-ok').onclick=()=>{const lines=$('#paste').value.split(/\s+/).filter(x=>x.startsWith('MAK1'));let n=0;
   lines.forEach(l=>{if(add(l,true))n++});render();toast(n?`✓ ${n} Code${n>1?'s':''} übernommen`:'Kein gültiger Code gefunden.',!!n);if(n)$('#paste').value=''};
+
+/* ---------- An Laptop senden ---------- */
+const fresh=()=>{const d=db();return Object.values(d.e).filter(o=>!d.sent||(o.scanned||'')>d.sent)};
+function sendInfo(){const d=db(),n=fresh().length,all=Object.keys(d.e).length;
+  $('#send-new').textContent=`Neue senden (${n})`;$('#send-new').disabled=!n;$('#send-all').textContent=`Alle senden (${all})`;$('#send-all').disabled=!all;
+  $('.lu-send-info').textContent=d.sent?`Zuletzt gesendet: ${new Date(d.sent).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} Uhr. „Neue“ = seitdem gescannt.`:'Noch nichts gesendet.'}
+$('#send-open').onclick=()=>{const p=$('.lu-send');p.hidden=!p.hidden;if(!p.hidden){$('.lu-paste').hidden=true;sendInfo()}};
+const sendText=list=>`Mathe-Aufbaukurs – Lernstand von ${list.length} Lernenden (${K.dDE(K.today())})\nAm Laptop: Klassenübersicht → „Code einfügen“ → diesen Text einfügen.\n\n`+
+  list.sort((a,b)=>a.klasse.localeCompare(b.klasse)||a.name.localeCompare(b.name,'de')).map(o=>o.code||K.LS.fromObj(o)).join('\n')+'\n';
+const markSent=()=>{const d=db();d.sent=new Date().toISOString();K.save(KEY,d);sendInfo()};
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){
+  const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+async function send(list,onlyCopy){
+  if(!list.length){toast('Keine Einträge zum Senden.');return}
+  const text=sendText(list);
+  if(!onlyCopy&&navigator.share){
+    try{await navigator.share({title:'Mathe-Aufbaukurs – Lernstand',text});markSent();toast(`✓ ${list.length} ${list.length>1?"Einträge":"Eintrag"} gesendet`,true);return}
+    catch(e){if(e&&e.name==='AbortError')return}   /* abgebrochen: nichts markieren */
+  }
+  if(await copy(text)){markSent();toast(`✓ ${list.length} ${list.length>1?"Einträge":"Eintrag"} kopiert – jetzt z. B. in eine Mail an dich einfügen`,true)}
+  else{$('.lu-paste').hidden=false;$('#paste').value=text;$('#paste').select();toast('Kopieren nicht möglich – Text ist markiert, bitte selbst kopieren.')}
+}
+$('#send-new').onclick=()=>send(fresh());
+$('#send-all').onclick=()=>send(Object.values(db().e));
+$('#send-copy').onclick=()=>send(Object.values(db().e),true);
 
 /* ---------- Export, Sicherung, Löschen ---------- */
 const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};

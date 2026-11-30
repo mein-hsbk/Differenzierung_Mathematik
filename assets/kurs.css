@@ -576,3 +576,5 @@ body.druck section:has([data-k="rechnen"]),body.druck section:has(.druck-aufg){b
   .lek-test h2,.lek-eh-seite h2,.lek-test .druck-aufg h3{display:block}
   .lek-p{float:right}
 }
+.lu-send{display:grid;gap:8px;max-width:640px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.lu-send p{margin:0}

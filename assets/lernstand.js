@@ -25,6 +25,14 @@ L.encode=()=>{
   return ['MAK1',enc(me.name),enc(me.klasse),K.today().replace(/-/g,''),rw,...mods,tt,aa].join('~');
 };
 
+/* Gespeicherten Eintrag (aus decode) wieder als Code schreiben – Datum bleibt erhalten */
+L.fromObj=o=>{
+  const t=o.test,a=o.abschluss;
+  const tt=!t?'-':t.skipped?`x.0.${t.overall||'B'}`:`${t.score}.${t.max}.${t.overall||'B'}`;
+  const mods=MIDS.map(id=>{const m=(o.mods||{})[id]||{};return `${m.B||0}${m.S||0}${m.V||0}`});
+  return ['MAK1',enc(o.name),enc(o.klasse),String(o.date||'').replace(/-/g,''),o.rw||0,...mods,tt,a?`${a.score}.${a.max}`:'-'].join('~');
+};
+
 /* liefert Objekt oder null */
 L.decode=code=>{
   const p=String(code||'').trim().split('~');
