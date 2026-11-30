@@ -500,3 +500,79 @@ body.druck section:has([data-k="rechnen"]),body.druck section:has(.druck-aufg){b
   .druck-bsp .eqn{margin-bottom:2px}
 }
 .et-lesetext{background:var(--blue-soft);margin-bottom:12px}.et-lesetext p+p{margin-top:6px}
+
+/* ---------- Lernstand-Code (QR) ---------- */
+.ls-box{display:grid;gap:14px}
+.ls-form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.ls-form label{display:grid;gap:4px;font:600 .9rem var(--f-display);color:var(--navy);flex:1 1 12rem}
+.ls-form input{font:1rem var(--f-body);padding:10px 12px;border:2px solid var(--do-line,var(--line));border-radius:6px;background:var(--surface);color:var(--ink)}
+.ls-out{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;background:var(--surface);border:1.5px solid var(--do-line,var(--line));border-radius:10px;padding:16px}
+.ls-qr{background:#fff;padding:6px;border-radius:6px;line-height:0}
+.ls-qr svg{width:min(300px,78vw);height:auto}
+.ls-side{flex:1 1 16rem;display:grid;gap:8px;min-width:0}
+.ls-code{display:block;font-size:.8rem;word-break:break-all;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+
+/* ---------- Klassenübersicht (Lehrkraft) ---------- */
+.lu .row{display:flex;flex-wrap:wrap;gap:10px}
+.lu-scan{gap:12px}
+.lu-cam{position:relative;max-width:560px;border-radius:10px;overflow:hidden;background:#000;line-height:0;outline:4px solid transparent;transition:outline-color .2s}
+.lu-cam video{width:100%;height:auto}
+.lu-cam.hit{outline-color:var(--ok)}
+.lu-frame{position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.lu-toast{min-height:1.6em;font-weight:600;color:var(--muted);transition:opacity .3s;opacity:0;margin:0}
+.lu-toast.show{opacity:1}.lu-toast.ok{color:var(--ok)}
+.lu-paste{display:grid;gap:8px;max-width:640px}
+.lu-paste textarea{font:.85rem ui-monospace,Menlo,monospace;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.lu-tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.lu-tools label{display:flex;gap:6px;align-items:center;font:600 .9rem var(--f-display);color:var(--navy)}
+.lu-tools select{font:1rem var(--f-body);padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.lu-table{border-collapse:collapse;width:100%;font-size:.92rem}
+.lu-table th,.lu-table td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;white-space:nowrap;vertical-align:middle}
+.lu-table thead th{font:600 .8rem var(--f-display);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.lu-table td.c,.lu-table thead th:nth-child(n+6):nth-child(-n+16){text-align:center;min-width:2.1rem}
+.lu-table .wahl{background:color-mix(in srgb,var(--line) 25%,transparent)}
+.lu-table td.pok{box-shadow:inset 0 0 0 2px var(--ok);border-radius:4px}
+.lu-table .lvl{font-size:.75rem;padding:1px 6px}
+.lu-half{color:var(--muted);font-weight:700}
+.lu-old{color:var(--muted)}
+.lu-p{box-shadow:inset 0 0 0 2px var(--ok);border-radius:4px;padding:0 4px}
+.lu-bar{display:inline-block;width:46px;height:8px;border-radius:4px;background:var(--line);overflow:hidden;vertical-align:middle}
+.lu-bar i{display:block;height:100%;background:var(--ok)}
+.lu-del{border:0;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:0 6px}
+.lu-del:hover{color:var(--bad)}
+.lu-empty{color:var(--muted);white-space:normal!important;padding:18px 6px!important}
+.lu .up{color:var(--ok);font-weight:700}.lu .down{color:var(--bad);font-weight:700}
+.lu-file{cursor:pointer}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media print{.lu-scan,.lu-actions,.lu-tools select,.lu-del,details.mehr{display:none!important}.lu-table{font-size:8.5pt}main.lu{page:quer}}
+@page quer{size:A4 landscape}
+.lu-table tbody th{text-transform:none;letter-spacing:0;font:600 .95rem var(--f-body);color:var(--ink)}
+.lu-table th{position:relative}
+.lu-table tbody th{background:transparent}
+
+/* ---------- Lernerfolgskontrolle (Testgenerator) ---------- */
+.lek-form{gap:14px}
+.lek-row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+.lek-row label{display:grid;gap:4px;font:600 .9rem var(--f-display);color:var(--navy)}
+.lek-row input,.lek-row select{font:1rem var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:8rem}
+.lek-check{display:flex!important;gap:8px;align-items:center;font:400 1rem var(--f-body)!important;color:var(--ink)!important}
+.lek-check input{width:auto!important}
+.lek-form fieldset{border:1px solid var(--line);border-radius:8px;padding:8px 14px 12px}
+.lek-form legend{font:600 .9rem var(--f-display);color:var(--navy);padding:0 6px}
+.lek-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:4px 16px}
+.lek-msg{color:var(--muted)}
+.lek-test,.lek-eh-seite{display:grid;gap:12px;margin-top:28px;padding-top:20px;border-top:3px solid var(--navy)}
+.lek-test h2,.lek-eh-seite h2{font-size:1.25rem;display:flex;gap:10px;align-items:baseline}
+.lek-p{margin-left:auto;font:600 .85rem var(--f-display);color:var(--navy);border:1px solid var(--navy);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.druck-aufg h3{display:flex;gap:10px;align-items:baseline}
+.lek-eh td:first-child{width:9rem;font-weight:600;color:var(--navy);font-size:.9rem}
+.lek-pt{width:3rem;text-align:right;font-weight:700;white-space:nowrap}
+@media print{
+  .lek-seite .lek-ui,.lek-seite .js-hinweis{display:none!important}
+  .lek-test,.lek-eh-seite{display:block;margin:0;padding:0;border:0;break-before:page;page-break-before:always}
+  .lek-test:first-child{break-before:auto;page-break-before:auto}
+  .lek-test>*+*,.lek-eh-seite>*+*{margin-top:8px}
+  .lek-test h2,.lek-eh-seite h2,.lek-test .druck-aufg h3{display:block}
+  .lek-p{float:right}
+}

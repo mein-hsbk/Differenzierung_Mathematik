@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mein Fortschritt – Mathe-Aufbaukurs</title>
-<link rel="stylesheet" href="assets/fonts.css?v=20261104">
-<link rel="stylesheet" href="assets/kurs.css?v=20261104">
+<link rel="stylesheet" href="assets/fonts.css?v=20261127">
+<link rel="stylesheet" href="assets/kurs.css?v=20261127">
 </head>
 <body>
 <header class="site"><div class="wrap sitebar">
@@ -28,11 +28,23 @@
   <p class="small">Legende: <span class="stat">offen</span> noch nicht bearbeitet · <span class="stat angefangen">angefangen</span> mindestens eine Aufgabe gelöst · <span class="stat geschafft">geschafft</span> Stufe abgeschlossen. Die Daten „begonnen“ und „geschafft“ kannst du direkt ins Lerntagebuch übernehmen.</p>
 </section>
 
+<section>
+  <div class="box"><p><strong>Am Kursende:</strong> Mach den <a href="abschlusstest.html">Abschlusstest</a> (ca. 15 Minuten). Er ist aufgebaut wie der Eingangstest und zeigt dir, was du dazugelernt hast. Das Ergebnis steht danach auch in deinem QR-Code.</p></div>
+</section>
+
+<section id="lehrkraft" class="mitmachen" data-zone="Lernstand an die Lehrkraft">
+  <h2>Lernstand zeigen</h2>
+  <p>So sieht deine Lehrkraft, wo du stehst. Trag einmal deinen Namen ein, dann zeig den QR-Code.</p>
+  <div id="lernstand"></div>
+</section>
+
 <nav class="weiter" aria-label="Weiter"><a href="index.html">← Zur Übersicht</a><span></span></nav>
 </main>
 <footer class="site-foot"><div class="wrap">Hans-Schwier-Berufskolleg Gelsenkirchen · Fachbereich Umweltschutztechnik · Umwelttechnolog(inn)en</div></footer>
 
-<script src="assets/kurs.js?v=20261104"></script>
-<script>K.progressPage(document.getElementById('fortschritt'));</script>
+<script src="assets/kurs.js?v=20261127"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script src="assets/lernstand.js?v=20261127"></script>
+<script>K.progressPage(document.getElementById('fortschritt'));K.zones();K.LS.mount(document.getElementById('lernstand'));</script>
 </body>
 </html>

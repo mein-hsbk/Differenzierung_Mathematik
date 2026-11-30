@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abschlusstest – Mathe-Aufbaukurs</title>
+<link rel="stylesheet" href="assets/fonts.css?v=20261127">
+<link rel="stylesheet" href="assets/kurs.css?v=20261127">
+</head>
+<body>
+<header class="site"><div class="wrap sitebar">
+  <a class="brand" href="index.html">Mathe-Aufbaukurs <span>Umwelttechnik</span></a>
+  <nav aria-label="Hauptnavigation"><a href="index.html">Start</a><a href="eingangstest.html">Test</a><a href="rechenweg.html">Rechenweg</a><a href="modul-01.html" title="Modul 1 Zahlen &amp; Rechenregeln">M1</a><a href="modul-02.html" title="Modul 2 Einheiten umrechnen">M2</a><a href="modul-03.html" title="Modul 3 Dreisatz, Prozent, Verhältnisse">M3</a><a href="modul-04.html" title="Modul 4 Formeln umstellen">M4</a><a href="modul-05.html" title="Modul 5 Mit Formeln rechnen">M5</a><a href="modul-06.html" title="Modul 6 Flächen">M6</a><a href="modul-07.html" title="Modul 7 Volumen &amp; Masse">M7</a><a href="modul-08.html" title="Modul 8 Diagramme lesen">M8</a><a href="modul-09.html" title="Modul 9 Die Berufsformeln">M9</a><a href="modul-10.html" title="Modul 10 Funktionen">M10</a><a href="fortschritt.html">Fortschritt</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="js-hinweis" role="alert"><strong>Der Test kann hier nicht starten.</strong> Diese Seite wurde so geöffnet, dass der Browser keine Programme (JavaScript) ausführen darf – zum Beispiel direkt in der IServ-Dateiansicht. Öffne den Kurs über den Link deiner Lehrkraft oder am Schulrechner direkt aus dem Ordner (Chrome, Edge oder Firefox).</div>
+
+<header class="top plain">
+  <div class="eyebrow">Mathe-Aufbaukurs · Kursende</div>
+  <h1>Abschlusstest</h1>
+</header>
+
+<div id="test" class="et"></div>
+</main>
+<footer class="site-foot"><div class="wrap">Hans-Schwier-Berufskolleg Gelsenkirchen · Fachbereich Umweltschutztechnik · Umwelttechnolog(inn)en</div></footer>
+
+<script src="assets/kurs.js?v=20261127"></script>
+<script>
+(function(){
+const {I,fr,F,M,EQ,u}=K;
+const host=document.getElementById('test');
+const LVN={E:'Mathe einfach',B:'Basis',S:'Standard',V:'Vertiefung'};
+const MODS=[['m1','1','Zahlen & Rechenregeln','modul-01.html'],['m2','2','Einheiten umrechnen','modul-02.html'],['m3','3','Dreisatz und Prozent','modul-03.html'],
+  ['m4','4','Formeln umstellen','modul-04.html'],['m5','5','Mit Formeln rechnen','modul-05.html'],['m6','6','Flächen','modul-06.html'],['m7','7','Volumen & Masse','modul-07.html']];
+const esc=s=>s.replace(/&/g,'&amp;');
+const q=(x,un)=>`${x}${u(un)}`;
+/* Parallelform zum Eingangstest: gleiche Module, gleiche Stufen, gleicher Aufbau – andere Zahlen und Situationen */
+const ITEMS=[
+ {m:'m1',L:'B',type:'num',t:`Rechne ohne Taschenrechner: ${F('5 + 4 · 7')}`,a:33,un:''},
+ {m:'m2',L:'B',type:'num',t:`Im Vorratstank sind ${q('3,2','m³')} Natronlauge. Wie viele Liter sind das?`,a:3200,un:'L'},
+ {m:'m3',L:'B',type:'num',t:`In 6 Tagen verbraucht die Kläranlage ${q('420','L')} Fällmittel. Wie viel braucht sie in 15 Tagen? Der Verbrauch ist jeden Tag gleich.`,a:1050,un:'L'},
+ {m:'m4',L:'B',type:'mc',t:`Stelle ${F(I('Q'),EQ,fr(I('V'),I('t')))} nach ${I('t')} um.`,o:[F(I('t'),EQ,fr(I('V'),I('Q'))),F(I('t'),EQ,I('V'),M,I('Q')),F(I('t'),EQ,fr(I('Q'),I('V'))),F(I('t'),EQ,I('V'),' − ',I('Q'))]},
+ {m:'m5',L:'B',type:'num',t:`Ein Sensor im Wasserwerk liegt an ${F(I('U'),EQ,q('24','V'))} und nimmt ${F(I('I'),EQ,q('2,5','A'))} auf. Wie groß ist die Leistung ${F(I('P'),EQ,I('U'),M,I('I'))}?`,a:60,un:'W'},
+ {m:'m6',L:'B',type:'num',t:`Eine rechteckige Lagerfläche ist ${q('15','m')} lang und ${q('6,5','m')} breit. Wie groß ist die Fläche?`,a:97.5,un:'m²'},
+ {m:'m7',L:'B',type:'num',t:`Ein Container ist ${q('12','m')} lang, ${q('5','m')} breit und ${q('3','m')} hoch. Wie viele Kubikmeter passen hinein?`,a:180,un:'m³'},
+ {m:'m1',L:'S',type:'mc',t:`Der Taschenrechner zeigt <span class="lcd lcd-inline"><span class="lcd-m">6.8</span><span class="lcd-x">×10<sup>04</sup></span></span>. Welche Zahl ist das?`,o:['68000','6,8','0,00068','680000']},
+ {m:'m2',L:'S',type:'num',t:`Eine Pumpe fördert ${q('36','m³/h')}. Wie viele Liter pro Sekunde sind das?`,a:10,un:'L/s'},
+ {m:'m3',L:'S',type:'num',t:`In der Sortieranlage wurden ${q('45','t')} Folien aussortiert. Das sind 15 % der gesamten Menge. Wie viele Tonnen wurden insgesamt sortiert?`,a:300,un:'t'},
+ {m:'m4',L:'S',type:'mc',t:`Den Widerstand einer Zuleitung berechnest du mit ${F(I('R'),EQ,fr('2'+M+I('ρ')+M+I('l'),I('A')))}. Stelle die Formel nach dem Querschnitt ${I('A')} um. Gehe dabei schrittweise vor und schreib die Schritte ins Heft.`,
+   o:[F(I('A'),EQ,fr('2'+M+I('ρ')+M+I('l'),I('R'))),F(I('A'),EQ,I('R'),M,'2',M,I('ρ'),M,I('l')),F(I('A'),EQ,fr(I('R'),'2'+M+I('ρ')+M+I('l'))),F(I('A'),EQ,fr('2'+M+I('ρ')+M+I('R'),I('l')))]},
+ {m:'m5',L:'S',type:'num',t:`Ein Heizgerät mit ${F(I('P'),EQ,q('2000','W'))} läuft ${q('45','min')}. Wie viel Energie braucht es in kWh? (${F(I('E'),EQ,I('P'),M,I('t'))})`,a:1.5,un:'kWh'},
+ {m:'m6',L:'S',type:'num',t:`Ein rundes Becken hat den Durchmesser ${F(I('d'),EQ,q('6','m'))}. Wie groß ist die Grundfläche? (${F(I('A'),EQ,fr('π · '+I('d')+'²','4'))})`,a:Math.PI*9,un:'m²',tol:0.01},
+ {m:'m7',L:'S',type:'num',t:`Ein runder Behälter hat ${F(I('d'),EQ,q('3','m'))} und ist ${q('2','m')} hoch. Wie viele Kubikmeter passen hinein? (${F(I('V'),EQ,fr('π · '+I('d')+'²','4'),M,I('h'))})`,a:Math.PI*4.5,un:'m³',tol:0.01}
+];
+ITEMS.forEach(it=>{if(it.type==='mc'){it.ok=it.o[0];it.oo=K.shuffle(it.o)}});
+let pos=-1;const ans=[];
+
+function intro(){
+  const a=K.load('abschluss');
+  host.innerHTML=`<section class="et-intro">
+    ${a.date?`<div class="testgate"><span>Du hast den Abschlusstest am ${K.dDE(a.date)} gemacht: <strong>${a.score} von ${a.max}</strong>. Du kannst ihn wiederholen.</span></div>`:''}
+    <p class="lead">Zum Kursende: Was hast du dazugelernt? Der Abschlusstest ist genauso aufgebaut wie der Eingangstest – nur mit anderen Zahlen. <strong>Er gibt keine Note.</strong></p>
+    <ul class="kurz">
+      <li><b>Dauer:</b> etwa 15 Minuten – 14 kurze Aufgaben.</li>
+      <li><b>Dabei:</b> Taschenrechner, Heft für Nebenrechnungen, Formelsammlung.</li>
+      <li><b>Nicht sicher?</b> Klicke auf „Weiß ich nicht“.</li>
+    </ul>
+    <div class="row"><button class="btn" id="et-go">Abschlusstest starten</button></div>
+  </section>`;
+  document.getElementById('et-go').onclick=()=>{pos=0;show()};
+}
+function bar(){const n=ITEMS.length;return `<div class="et-bar" aria-hidden="true"><div style="width:${Math.round(pos/n*100)}%"></div></div><p class="small muted">Aufgabe ${pos+1} von ${n}</p>`}
+function show(){
+  if(pos>=ITEMS.length)return result();
+  const it=ITEMS[pos],cur=ans[pos];
+  host.innerHTML=`${bar()}<div class="card et-card"><h2 class="et-q">${it.t}</h2>
+    ${it.type==='mc'?`<div class="et-opts">${it.oo.map((o,i)=>`<button class="opt${cur&&cur.v===o?' sel':''}" data-i="${i}">${o}</button>`).join('')}</div>`
+      :`<form class="ans" autocomplete="off"><input id="et-in" inputmode="decimal" placeholder="Ergebnis" value="${cur&&cur.raw?esc(cur.raw):''}"><span class="unit">${it.un?u(it.un):''}</span><button class="btn" type="submit">Weiter</button></form><p class="small et-msg" hidden>Gib eine Zahl ein, zum Beispiel 12,5 – oder klicke auf „Weiß ich nicht“.</p>`}
+    <div class="row"><button class="btn ghost" id="et-back">Zurück</button><button class="btn ghost" id="et-skip">Weiß ich nicht</button></div></div>`;
+  if(it.type==='mc')host.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=it.oo[+b.dataset.i];ans[pos]={v,ok:v===it.ok};pos++;show()});
+  else{const inp=document.getElementById('et-in');inp.focus();
+    host.querySelector('form').onsubmit=e=>{e.preventDefault();const x=K.parse(inp.value);
+      if(isNaN(x)){host.querySelector('.et-msg').hidden=false;return}
+      ans[pos]={raw:inp.value,ok:Math.abs(x-it.a)<=Math.abs(it.a)*(it.tol||0.005)+1e-9};pos++;show()}}
+  document.getElementById('et-skip').onclick=()=>{ans[pos]={skip:true,ok:false};pos++;show()};
+  document.getElementById('et-back').onclick=()=>{pos--;if(pos<0)intro();else show()};
+  window.scrollTo(0,0);
+}
+function result(){
+  const res={};let score=0;
+  ITEMS.forEach((it,i)=>{const ok=!!(ans[i]&&ans[i].ok);if(ok)score++;(res[it.m]=res[it.m]||{})[it.L]=ok});
+  K.save('abschluss',{date:K.today(),score,max:ITEMS.length,res});
+  const t=K.load('test'),vergl=t.date&&!t.skipped&&t.max===ITEMS.length;
+  const d=vergl?score-t.score:null;
+  const ic=ok=>ok?'<span class="et-ok" title="richtig">✓</span>':'<span class="et-no" title="noch nicht">–</span>';
+  host.innerHTML=`<section class="et-res">
+    <div class="merkkarte et-big"><p class="eyebrow">Dein Ergebnis</p><h2>${score} von ${ITEMS.length} Aufgaben richtig</h2>
+      <p>${vergl?(d>0?`Im Eingangstest waren es ${t.score}. Das sind <strong>${d} Aufgabe${d>1?'n':''} mehr</strong> – stark!`:d===0?`Im Eingangstest waren es auch ${t.score}. Schau dir die Module mit „–“ noch einmal an.`:`Im Eingangstest waren es ${t.score}. Schau dir die Module mit „–“ noch einmal an.`):'Im Eingangstest gab es andere Aufgaben – vergleiche mit deinem Lerntagebuch.'}</p></div>
+    <div class="tscroll"><table class="ptable et-table"><thead><tr><th>Modul</th><th>Basis-Aufgabe</th><th>Standard-Aufgabe</th></tr></thead><tbody>
+      ${MODS.map(([id,nr,tt,href])=>{const x=res[id]||{};return `<tr><th scope="row"><a href="${href}">${nr} · ${esc(tt)}</a></th><td>${ic(x.B)}</td><td>${ic(x.S)}</td></tr>`}).join('')}
+    </tbody></table></div>
+    <div class="box merke"><p><strong>Ins Lerntagebuch:</strong> Abschlusstest am ${K.dDE(K.today())}${new Date().getFullYear()}: <strong>${score} von ${ITEMS.length}</strong>. Zeig danach deiner Lehrkraft den QR-Code unter <a href="fortschritt.html#lehrkraft">Mein Fortschritt</a>.</p></div>
+    <p class="small"><button class="btn ghost" id="et-again">Test wiederholen</button></p>
+  </section>`;
+  document.getElementById('et-again').onclick=()=>{ans.length=0;ITEMS.forEach(it=>{if(it.oo)it.oo=K.shuffle(it.o)});pos=0;show()};
+  window.scrollTo(0,0);
+}
+intro();
+})();
+</script>
+</body>
+</html>

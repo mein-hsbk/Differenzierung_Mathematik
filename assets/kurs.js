@@ -250,6 +250,7 @@ K.printLink=(L,lock)=>`<a class="btn ghost druck-link" href="?druck=1&lvl=${lock
 K.module=function(cfg){
   const need=Object.assign({T:5,R:3},cfg.need);
   const PQ=new URLSearchParams(location.search);
+  if(PQ.has('export')){try{window.parent.MAK_EXPORT(cfg)}catch(e){}return}   /* für den Testgenerator */
   if(PQ.has('druck'))return K.printModule(cfg,cfg.lock||PQ.get('lvl')||K.load(cfg.id).lvl||K.testLvl(cfg.id)||'B');
   K.zones();
   /* einfache Version: lock = feste Stufe (ohne Wahl), simple = kurze, einfache Rückmeldungen, root = Pfad zur Hauptseite */
@@ -595,7 +596,7 @@ K.startCta=host=>{
       <div class="row"><a class="btn" href="einfach/index.html">Zu Mathe einfach</a></div>`
     :`<p class="eyebrow">${n.frei?'Pflicht geschafft – weiter mit einem Wahlmodul':'Weitermachen'}</p>
       <h2><a href="${n.m.href}">${n.m.nr} · ${n.m.t}</a>${n.L?` <span class="lvl ${n.L}">${LVN[n.L]}</span>`:''}</h2>
-      <div class="row"><a class="btn" href="${n.m.href}">Los geht's</a></div>
+      <div class="row">${n.frei&&!K.load('abschluss').date?'<a class="btn" href="abschlusstest.html">Zum Abschlusstest</a><a class="btn ghost" href="'+n.m.href+'">Wahlmodul</a>':`<a class="btn" href="${n.m.href}">Los geht's</a>`}</div>
       <p class="small">Eingangstest am ${K.dDE(t.date)}: Empfehlung ${LVN[t.overall]}. <a href="eingangstest.html">Ergebnis/Test wiederholen</a></p>`;
 };
 

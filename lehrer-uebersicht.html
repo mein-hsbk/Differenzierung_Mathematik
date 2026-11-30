@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Klassenübersicht – Mathe-Aufbaukurs</title>
+<link rel="stylesheet" href="assets/fonts.css?v=20261127">
+<link rel="stylesheet" href="assets/kurs.css?v=20261127">
+</head>
+<body>
+<header class="site"><div class="wrap sitebar">
+  <a class="brand" href="index.html">Mathe-Aufbaukurs <span>Umwelttechnik</span></a>
+  <nav aria-label="Hauptnavigation"><a href="index.html">Start</a><a href="lehrkraefte.html">Für Lehrkräfte</a><a href="lehrer-uebersicht.html" aria-current="page">Klassenübersicht</a><a href="lernerfolgskontrolle.html">Test erstellen</a></nav>
+</div></header>
+
+<main class="wrap lu">
+<div class="js-hinweis" role="alert"><strong>Diese Seite braucht JavaScript.</strong> Öffne sie über die Kurs-Website oder direkt aus dem Ordner in Chrome, Edge oder Firefox.</div>
+
+<header class="top plain">
+  <div class="eyebrow">Für Lehrkräfte</div>
+  <h1>Klassenübersicht</h1>
+  <p class="ctx">Lernende öffnen „Mein Fortschritt“ und zeigen ihren QR-Code. Du scannst – die Tabelle füllt sich.</p>
+</header>
+
+<section class="lu-scan">
+  <div class="row">
+    <button class="btn" id="cam-start" type="button">Scannen starten</button>
+    <button class="btn ghost" id="cam-stop" type="button" hidden>Scannen beenden</button>
+    <button class="btn ghost" id="paste-open" type="button">Code einfügen</button>
+  </div>
+  <div class="lu-cam" hidden><video id="cam" playsinline muted></video><div class="lu-frame" aria-hidden="true"></div></div>
+  <p class="lu-toast" role="status" aria-live="polite"></p>
+  <div class="lu-paste" hidden>
+    <label for="paste">Ein oder mehrere Codes (je Zeile einer), z. B. aus IServ-Nachrichten:</label>
+    <textarea id="paste" rows="4" placeholder="MAK1~…"></textarea>
+    <div class="row"><button class="btn" id="paste-ok" type="button">Übernehmen</button></div>
+  </div>
+</section>
+
+<section class="lu-list">
+  <div class="lu-tools">
+    <label>Klasse <select id="f-klasse"><option value="">alle</option></select></label>
+    <label>Sortieren <select id="f-sort"><option value="name">Name</option><option value="pflicht">Pflicht-Fortschritt</option><option value="date">letzter Scan</option></select></label>
+    <span class="lu-count small"></span>
+  </div>
+  <div class="tscroll"><table class="lu-table">
+    <thead><tr><th>Name</th><th>Klasse</th><th>Stand</th><th title="Eingangstest">Eingang</th><th title="Pflicht geschafft (von 8)">Pflicht</th>
+      <th title="Rechenweg">0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th class="wahl">8</th><th class="wahl">9</th><th class="wahl">10</th><th title="Abschlusstest">Abschluss</th><th><span class="sr">Löschen</span></th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="small lu-legend">Zelle = höchste <strong>geschaffte</strong> Stufe: <span class="lvl B">B</span> Basis, <span class="lvl S">S</span> Standard, <span class="lvl V">V</span> Vertiefung · <span class="lu-half">…</span> angefangen · leer = offen. <span class="lu-p">Fett umrandet</span> = Pflicht erfüllt. <span class="lu-old">Datum grau</span> = Scan älter als 14 Tage.</p>
+  <div class="row lu-actions">
+    <button class="btn ghost" id="csv" type="button">Als Tabelle speichern (Excel)</button>
+    <button class="btn ghost" id="backup" type="button">Sicherung speichern</button>
+    <label class="btn ghost lu-file">Sicherung laden<input type="file" id="restore" accept=".json,application/json" hidden></label>
+    <button class="btn ghost" id="print" type="button">Drucken</button>
+    <button class="btn ghost danger" id="clear" type="button">Alle löschen</button>
+  </div>
+</section>
+
+<section>
+  <details class="mehr"><summary>Mehr dazu: Datenschutz und Ablauf</summary>
+    <ul>
+      <li>Die Daten liegen nur in <strong>diesem Browser auf diesem Gerät</strong>. Nichts wird an einen Server geschickt. Für ein zweites Gerät: „Sicherung speichern“ und dort „Sicherung laden“.</li>
+      <li>Im Code stehen nur der von den Lernenden eingetragene Name (Vorname + Initial empfohlen), die Klasse, das Datum, die begonnenen/geschafften Stufen und die Testergebnisse.</li>
+      <li>Ein neuer Scan derselben Person (gleicher Name und Klasse) ersetzt den alten Eintrag.</li>
+      <li>Die Kamera braucht die Kurs-Website (https) oder Chrome/Edge. Ohne Kamera: Lernende kopieren den Text unter dem QR-Code und schicken ihn dir, du fügst ihn über „Code einfügen“ ein.</li>
+      <li>Am Schuljahresende „Alle löschen“.</li>
+    </ul>
+  </details>
+</section>
+</main>
+<footer class="site-foot"><div class="wrap">Hans-Schwier-Berufskolleg Gelsenkirchen · Fachbereich Umweltschutztechnik · Umwelttechnolog(inn)en</div></footer>
+
+<script src="assets/kurs.js?v=20261127"></script>
+<script src="assets/lernstand.js?v=20261127"></script>
+<script src="assets/vendor/jsQR.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const KEY='lehrer';
+const db=()=>{const d=K.load(KEY);d.e=d.e||{};return d};
+const keyOf=o=>(o.klasse+'|'+o.name).toLowerCase().replace(/\s+/g,' ');
+const MIDS=['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'];
+const PF={};K.MODS.forEach(m=>{if(!m.rw)PF[m.id]=m.p||''});
+const LVN={E:'Mathe einfach',B:'Basis',S:'Standard',V:'Vertiefung'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function best(m){return m.V===2?'V':m.S===2?'S':m.B===2?'B':null}
+function pflicht(o){let n=o.rw===2?1:0;MIDS.forEach(id=>{const m=o.mods[id],p=PF[id];
+  if(p==='S'&&(m.S===2||m.V===2))n++;else if(p==='B'&&(m.B===2||m.S===2||m.V===2))n++});return n}
+function pflichtOk(id,o){const m=o.mods[id],p=PF[id];return p==='S'?(m.S===2||m.V===2):p==='B'?(m.B===2||m.S===2||m.V===2):false}
+
+function add(code,quiet){
+  const o=K.LS.decode(code);if(!o)return null;
+  if(!o.name)o.name='(ohne Namen)';
+  const d=db(),k=keyOf(o),old=d.e[k];
+  if(old&&old.date>o.date){if(!quiet)toast(`Älterer Stand von ${o.name} ignoriert (vorhanden: ${K.dDE(old.date)})`);return old}
+  o.scanned=new Date().toISOString();d.e[k]=o;K.save(KEY,d);render();
+  if(!quiet)toast(`✓ ${o.name} (${o.klasse}) übernommen – Pflicht ${pflicht(o)}/8`,true);
+  return o;
+}
+let tt;function toast(t,ok){const e=$('.lu-toast');e.textContent=t;e.className='lu-toast show'+(ok?' ok':'');clearTimeout(tt);tt=setTimeout(()=>e.className='lu-toast',4000)}
+
+function render(){
+  const d=db(),all=Object.entries(d.e).map(([k,o])=>Object.assign({k},o));
+  const kl=[...new Set(all.map(o=>o.klasse))].sort();const sel=$('#f-klasse'),cur=sel.value;
+  sel.innerHTML='<option value="">alle</option>'+kl.map(k=>`<option${k===cur?' selected':''}>${esc(k)}</option>`).join('');
+  let rows=all.filter(o=>!sel.value||o.klasse===sel.value);
+  const s=$('#f-sort').value;
+  rows.sort(s==='pflicht'?(a,b)=>pflicht(a)-pflicht(b)||a.name.localeCompare(b.name):s==='date'?(a,b)=>a.date.localeCompare(b.date):(a,b)=>a.klasse.localeCompare(b.klasse)||a.name.localeCompare(b.name,'de'));
+  const today=new Date(K.today()).getTime();
+  $('.lu-count').textContent=rows.length?`${rows.length} Lernende`:'';
+  $('.lu-table tbody').innerHTML=rows.length?rows.map(o=>{
+    const age=(today-new Date(o.date).getTime())/864e5;
+    const t=o.test?(o.test.skipped?`<span title="übersprungen">– · ${o.test.overall}</span>`:`${o.test.score}/${o.test.max} · <span class="lvl ${o.test.overall==='E'?'B':o.test.overall}" title="${LVN[o.test.overall]}">${o.test.overall==='E'?'einf.':o.test.overall}</span>`):'<span class="muted">–</span>';
+    const a=o.abschluss?`${o.abschluss.score}/${o.abschluss.max}`+(o.test&&!o.test.skipped&&o.test.max===o.abschluss.max?` <span class="small ${o.abschluss.score>=o.test.score?'up':'down'}">${o.abschluss.score>=o.test.score?'+':''}${o.abschluss.score-o.test.score}</span>`:''):'<span class="muted">–</span>';
+    const cells=MIDS.map(id=>{const m=o.mods[id],b=best(m),half=!b&&(m.B||m.S||m.V);
+      return `<td class="c${PF[id]?'':' wahl'}${pflichtOk(id,o)?' pok':''}">${b?`<span class="lvl ${b}">${b}</span>`:half?'<span class="lu-half" title="angefangen">…</span>':''}</td>`}).join('');
+    const pf=pflicht(o);
+    return `<tr><th scope="row">${esc(o.name)}</th><td>${esc(o.klasse)}</td><td class="${age>14?'lu-old':''}">${K.dDE(o.date)}${o.date.slice(2,4)}</td><td>${t}</td>
+      <td><span class="lu-bar" title="${pf} von 8 Pflicht-Modulen"><i style="width:${pf/8*100}%"></i></span> ${pf}/8</td>
+      <td class="c${o.rw===2?' pok':''}">${o.rw===2?'✓':o.rw===1?'<span class="lu-half">…</span>':''}</td>${cells}<td>${a}</td>
+      <td><button class="lu-del" data-k="${esc(o.k)}" type="button" title="Eintrag löschen" aria-label="${esc(o.name)} löschen">×</button></td></tr>`}).join('')
+    :'<tr><td colspan="18" class="lu-empty">Noch keine Einträge. Starte den Scanner und lass dir „Mein Fortschritt → QR-Code zeigen“ zeigen.</td></tr>';
+  document.querySelectorAll('.lu-del').forEach(b=>b.onclick=()=>{const d=db();delete d.e[b.dataset.k];K.save(KEY,d);render()});
+}
+$('#f-klasse').onchange=render;$('#f-sort').onchange=render;
+
+/* ---------- Kamera ---------- */
+let stream=null,timer=null,lastCode='',lastAt=0;
+const video=$('#cam'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+$('#cam-start').onclick=async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Dieser Browser erlaubt hier keine Kamera. Öffne die Seite über die Kurs-Website (https) – oder nutze „Code einfügen“.');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){toast('Kein Kamerazugriff: '+(e&&e.name==='NotAllowedError'?'bitte im Browser erlauben.':'Kamera nicht verfügbar.'));return}
+  video.srcObject=stream;await video.play();
+  $('.lu-cam').hidden=false;$('#cam-start').hidden=true;$('#cam-stop').hidden=false;
+  timer=setInterval(scan,200);
+};
+function stop(){clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('.lu-cam').hidden=true;$('#cam-start').hidden=false;$('#cam-stop').hidden=true}
+$('#cam-stop').onclick=stop;
+function scan(){
+  if(!video.videoWidth)return;
+  const w=Math.min(800,video.videoWidth),h=Math.round(video.videoHeight*w/video.videoWidth);cv.width=w;cv.height=h;
+  cx.drawImage(video,0,0,w,h);const img=cx.getImageData(0,0,w,h);
+  const r=window.jsQR(img.data,w,h,{inversionAttempts:'dontInvert'});
+  if(!r||!r.data)return;
+  const now=Date.now();if(r.data===lastCode&&now-lastAt<4000)return;lastCode=r.data;lastAt=now;
+  if(!add(r.data))toast('Das ist kein Lernstand-Code aus dem Mathe-Aufbaukurs.');
+  else{$('.lu-cam').classList.add('hit');setTimeout(()=>$('.lu-cam').classList.remove('hit'),500);if(navigator.vibrate)navigator.vibrate(80)}
+}
+
+/* ---------- Einfügen ---------- */
+$('#paste-open').onclick=()=>{const p=$('.lu-paste');p.hidden=!p.hidden;if(!p.hidden)$('#paste').focus()};
+$('#paste-ok').onclick=()=>{const lines=$('#paste').value.split(/\s+/).filter(x=>x.startsWith('MAK1'));let n=0;
+  lines.forEach(l=>{if(add(l,true))n++});render();toast(n?`✓ ${n} Code${n>1?'s':''} übernommen`:'Kein gültiger Code gefunden.',!!n);if(n)$('#paste').value=''};
+
+/* ---------- Export, Sicherung, Löschen ---------- */
+const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+const st=v=>v===2?'geschafft':v===1?'angefangen':'';
+$('#csv').onclick=()=>{
+  const d=db(),rows=Object.values(d.e).sort((a,b)=>a.klasse.localeCompare(b.klasse)||a.name.localeCompare(b.name,'de'));
+  const head=['Name','Klasse','Stand','Eingangstest Punkte','Eingangstest Max','Empfehlung','Pflicht von 8','Rechenweg',...MIDS.flatMap(id=>['B','S','V'].map(l=>`M${id.slice(1)} ${l}`)),'Abschlusstest Punkte','Abschlusstest Max'];
+  const lines=rows.map(o=>[o.name,o.klasse,o.date.split('-').reverse().join('.'),o.test&&!o.test.skipped?o.test.score:'',o.test&&!o.test.skipped?o.test.max:'',o.test?LVN[o.test.overall]||'':'',pflicht(o),st(o.rw),
+    ...MIDS.flatMap(id=>['B','S','V'].map(l=>st(o.mods[id][l]))),o.abschluss?o.abschluss.score:'',o.abschluss?o.abschluss.max:'']);
+  const csv='﻿'+[head,...lines].map(r=>r.map(x=>{x=String(x);return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}).join(';')).join('\r\n');
+  dl(`mathe-aufbaukurs-lernstand-${K.today()}.csv`,csv,'text/csv;charset=utf-8');
+};
+$('#backup').onclick=()=>dl(`mathe-aufbaukurs-klassenuebersicht-${K.today()}.json`,JSON.stringify(db()),'application/json');
+$('#restore').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const inc=JSON.parse(t).e||{},d=db();let n=0;
+  Object.entries(inc).forEach(([k,o])=>{if(!d.e[k]||d.e[k].date<=o.date){d.e[k]=o;n++}});K.save(KEY,d);render();toast(`✓ ${n} Einträge geladen`,true)}catch(err){toast('Die Datei ist keine gültige Sicherung.')}});e.target.value=''};
+$('#print').onclick=()=>{setTimeout(()=>window.print(),100)};
+let armed=false;$('#clear').onclick=()=>{const b=$('#clear');
+  if(!armed){armed=true;b.textContent='Wirklich alle löschen?';setTimeout(()=>{armed=false;b.textContent='Alle löschen'},4000);return}
+  K.save(KEY,{e:{}});armed=false;b.textContent='Alle löschen';render();toast('Alle Einträge gelöscht.')};
+
+render();
+window.MAK_LU={add};   /* für Tests */
+})();
+</script>
+</body>
+</html>

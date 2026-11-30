@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lernerfolgskontrolle erstellen – Mathe-Aufbaukurs</title>
+<link rel="stylesheet" href="assets/fonts.css?v=20261127">
+<link rel="stylesheet" href="assets/kurs.css?v=20261127">
+</head>
+<body class="lek-seite">
+<header class="site"><div class="wrap sitebar">
+  <a class="brand" href="index.html">Mathe-Aufbaukurs <span>Umwelttechnik</span></a>
+  <nav aria-label="Hauptnavigation"><a href="index.html">Start</a><a href="lehrkraefte.html">Für Lehrkräfte</a><a href="lehrer-uebersicht.html">Klassenübersicht</a><a href="lernerfolgskontrolle.html" aria-current="page">Test erstellen</a></nav>
+</div></header>
+
+<main class="wrap">
+<div class="js-hinweis" role="alert"><strong>Diese Seite braucht JavaScript.</strong> Öffne sie über die Kurs-Website.</div>
+
+<header class="top plain lek-ui">
+  <div class="eyebrow">Für Lehrkräfte</div>
+  <h1>Lernerfolgskontrolle erstellen</h1>
+  <p class="ctx">Benoteter Test, ca. 45 Minuten, 44 Punkte. Die Aufgaben kommen aus den Kursmodulen – jede Testnummer ergibt einen festen Test, Gruppe A und B sind gleich schwer, aber mit anderen Zahlen.</p>
+</header>
+
+<section class="lek-ui lek-form">
+  <div class="lek-row">
+    <label>Testnummer <input id="seed" inputmode="numeric" maxlength="6"></label>
+    <button class="btn ghost" id="neu" type="button">Neue Nummer</button>
+    <label>Gruppe <select id="gruppe"><option value="A">A</option><option value="B">B</option><option value="AB" selected>A und B</option></select></label>
+    <label class="lek-check"><input type="checkbox" id="mitEH" checked> mit Erwartungshorizont</label>
+  </div>
+  <fieldset><legend>Module im Test</legend><div class="lek-mods"></div></fieldset>
+  <div class="lek-row">
+    <button class="btn" id="go" type="button">Test erzeugen</button>
+    <button class="btn ghost" id="druck" type="button" disabled>Drucken / als PDF</button>
+    <span class="small lek-msg" role="status"></span>
+  </div>
+  <details class="mehr"><summary>Mehr dazu: Aufbau und Bewertung</summary>
+    <ul>
+      <li><strong>Teil A – Kurzaufgaben</strong> (4 × 1 P): Ankreuzen, je ein Modul.</li>
+      <li><strong>Teil B – Pflichtteil</strong> (4 × 6 P): Rechenaufgaben auf Stufe Basis mit vollständigem Rechenweg.</li>
+      <li><strong>Teil C – Standard</strong> (2 × 8 P): Rechenaufgaben auf Stufe Standard aus anderen Modulen.</li>
+      <li>Punkte für den Rechenweg (Basis/Standard): Gegeben & Gesucht 1/1 · Formel 1/2 · Umstellung bzw. Einheiten angleichen 1/2 · Rechnung mit Einheiten 1/1 · Ergebnis gerundet mit Einheit 1/1 · Antwortsatz 1/1. Folgefehler werden nicht erneut abgezogen.</li>
+      <li>Notenschlüssel nach IHK-Schema (92/81/67/50/30 %). Testnummer notieren – damit lässt sich der Test jederzeit identisch neu erzeugen.</li>
+    </ul>
+  </details>
+</section>
+
+<div id="out"></div>
+<div id="frames" hidden></div>
+</main>
+<footer class="site-foot lek-ui"><div class="wrap">Hans-Schwier-Berufskolleg Gelsenkirchen · Fachbereich Umweltschutztechnik · Umwelttechnolog(inn)en</div></footer>
+
+<script src="assets/kurs.js?v=20261127"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const MODS=K.MODS.filter(m=>!m.rw&&m.id!=='m10');   /* M10 (Funktionen) eignet sich nicht für den Rechenweg-Test */
+const PFLICHT=['m1','m2','m3','m4','m5','m6','m7'];
+$('.lek-mods').innerHTML=MODS.map(m=>`<label class="lek-check"><input type="checkbox" value="${m.id}"${PFLICHT.includes(m.id)?' checked':''}> ${m.nr} · ${m.t}</label>`).join('');
+const rndSeed=()=>String(1000+Math.floor(Math.random()*9000));
+const P=new URLSearchParams(location.search);
+$('#seed').value=P.get('test')||rndSeed();
+$('#neu').onclick=()=>{$('#seed').value=rndSeed()};
+
+/* Zufall mit Startwert (mulberry32) – gleicher Startwert, gleicher Test */
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+const shuffleR=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* Modulseiten unsichtbar laden und ihre Aufgaben-Generatoren übernehmen */
+const CFG={};
+function load(ids){
+  return Promise.all(ids.filter(id=>!CFG[id]).map(id=>new Promise((res,rej)=>{
+    const m=K.MODS.find(x=>x.id===id),f=document.createElement('iframe');
+    const to=setTimeout(()=>rej(new Error(id)),15000);
+    window.MAK_EXPORT=window.MAK_EXPORT||(cfg=>{const w=EXP[cfg.id];if(w){w.cfg=cfg;w.done()}});
+    EXP[id]={done:()=>{clearTimeout(to);CFG[id]={cfg:EXP[id].cfg,win:f.contentWindow};res()}};
+    f.src=m.href+'?export=1';$('#frames').append(f);
+  })));
+}
+const EXP={};
+/* eine Aufgabe in der Welt des iframes mit festem Zufall erzeugen */
+function gen(id,task,seed){const w=CFG[id].win,r=rng(seed),o1=w.Math.random,o2=Math.random;w.Math.random=r;Math.random=r;
+  try{return task.g()}finally{w.Math.random=o1;Math.random=o2}}
+const usable=c=>c&&!c.sig&&c.tol==null&&c.steps&&c.steps.length;
+
+function build(seed,mods){
+  const r=rng(seed*7+1);
+  const order=shuffleR(r,mods);
+  const plan={kurz:[],basis:[],standard:[]};
+  /* Teil B: 4 Basis-Module, Teil C: 2 Standard-Module (möglichst andere), Teil A: 4 Module für Kurzaufgaben */
+  const basisMods=order.slice(0,4);
+  let stdMods=order.slice(4).filter(id=>CFG[id].cfg.tasks.some(t=>t.L==='S'));
+  if(stdMods.length<2)stdMods=stdMods.concat(shuffleR(r,order.filter(id=>!stdMods.includes(id)&&CFG[id].cfg.tasks.some(t=>t.L==='S'))));
+  stdMods=stdMods.slice(0,2);
+  const kurzMods=shuffleR(r,order).slice(0,4);
+  basisMods.forEach(id=>plan.basis.push({id,gi:pickTask(r,id,'B')}));
+  stdMods.forEach(id=>plan.standard.push({id,gi:pickTask(r,id,'S')}));
+  kurzMods.forEach(id=>plan.kurz.push({id}));
+  return plan;
+}
+function pickTask(r,id,L){const ts=CFG[id].cfg.tasks.map((t,i)=>[t,i]).filter(([t])=>t.L===L);
+  for(const [t,i] of shuffleR(r,ts)){if(usable(gen(id,t,1)))return i}return ts.length?ts[0][1]:null}
+
+function group(seed,plan,g){
+  const gs=seed*31+(g==='A'?11:23),out={kurz:[],basis:[],standard:[]};
+  plan.kurz.forEach((k,i)=>{const pool=CFG[k.id].cfg.trainer.filter(q=>q.L==='B');const r=rng(gs+i*97);const q=pick(r,pool);
+    const opts=shuffleR(r,[{h:q.ok,ok:1},...q.w.map(h=>({h}))]);out.kurz.push({id:k.id,q,opts,ok:'ABCD'[opts.findIndex(o=>o.ok)]})});
+  ['basis','standard'].forEach(part=>plan[part].forEach((p,i)=>{
+    let c=null;for(let k=0;k<12&&!usable(c);k++)c=gen(p.id,CFG[p.id].cfg.tasks[p.gi],gs+(part==='basis'?100:200)+i*131+k*7919);
+    out[part].push({id:p.id,c})}));
+  return out;
+}
+
+/* Notenschlüssel IHK, halbe Punkte */
+const MAX=44;
+const noten=()=>{const g=[[92,'1','sehr gut'],[81,'2','gut'],[67,'3','befriedigend'],[50,'4','ausreichend'],[30,'5','mangelhaft'],[0,'6','ungenügend']];
+  let hi=MAX;return g.map(([p,n,t])=>{const lo=Math.ceil(MAX*p/100*2)/2;const row=[n,t,`${String(hi).replace('.',',')} – ${String(lo).replace('.',',')}`];hi=lo-0.5;return row})};
+
+const nm=id=>{const m=K.MODS.find(x=>x.id===id);return `M${m.nr} ${m.t}`};
+function testHTML(seed,g,x){
+  const aufg=(c,i,pts,h)=>`<div class="druck-aufg"><h3>${i}. ${c.ti} <span class="lek-p">${pts} P</span></h3><div class="r-text">${c.tx}</div><div class="druck-heft" style="height:${h}cm"></div>
+    <p class="druck-erg"><span class="f">${c.x}</span> = <span class="linie"></span> ${c.un||''}</p></div>`;
+  let n=0;
+  return `<article class="lek-test">
+    <div class="druck-kopf"><div><strong>Lernerfolgskontrolle Mathematik</strong> · Mathe-Aufbaukurs · <strong>Gruppe ${g}</strong> <span class="small muted">(Test ${seed})</span></div>
+      <div class="druck-felder"><span>Name: <i></i></span><span>Klasse: <i></i></span><span>Datum: <i></i></span></div>
+      <div class="druck-felder"><span>Punkte: <i></i> von ${MAX}</span><span>Note: <i></i></span></div></div>
+    <p class="small">Zeit: 45 Minuten · Hilfsmittel: Taschenrechner, Formelsammlung · Schreibe bei Teil B und C den vollständigen Rechenweg auf: Gegeben – Gesucht – Formel – Umstellung – Rechnung – Antwortsatz. Runde auf 4 signifikante Stellen.</p>
+    <h2>Teil A · Kurzaufgaben <span class="lek-p">4 P</span></h2>
+    <ol class="druck-mc">${x.kurz.map(k=>{n++;return `<li><div class="q">${k.q.prompt}${k.q.ask&&!/^(Welche Antwort ist richtig|Was ist richtig)\?$/.test(k.q.ask)?` <span class="small">${k.q.ask}</span>`:''}</div><div class="o">${k.opts.map((o,j)=>`<span>☐ ${'ABCD'[j]}) ${o.h}</span>`).join('')}</div></li>`}).join('')}</ol>
+    <h2>Teil B · Pflichtteil <span class="lek-p">24 P</span></h2>
+    ${x.basis.map(b=>aufg(b.c,++n,6,6)).join('')}
+    <h2 class="lek-c">Teil C · Standard <span class="lek-p">16 P</span></h2>
+    ${x.standard.map(b=>aufg(b.c,++n,8,8)).join('')}
+  </article>`;
+}
+function ehHTML(seed,g,x){
+  const pts=(c,std)=>{const rows=[['Gegeben, Gesucht',`${c.geg} · gesucht: <span class="f">${c.x}</span>${c.un?' in '+c.un:''}`,1]];
+    const st=c.steps||[];rows.push([st[0]?st[0][0]:'Formel',st[0]?st[0][1]:'',std?2:1]);
+    rows.push([st.slice(1).map(s=>s[0]).join(', ')||'Umstellung',st.slice(1).map(s=>s[1]).join('<br>')||'–',std?2:1]);
+    rows.push(['Rechnung mit Einheiten',c.s,1]);rows.push(['Ergebnis',`<span class="f">${c.x}</span> = <strong>${/€/.test(c.un||'')?K.fix(c.a,2):K.fmt(c.a)}${c.un?' '+c.un:''}</strong>`,1]);rows.push(['Antwortsatz',c.satz,1]);
+    return `<table class="druck-tab lek-eh"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="lek-pt">${r[2]} P</td></tr>`).join('')}</tbody></table>`};
+  let n=4;
+  return `<article class="lek-eh-seite">
+    <h2>Erwartungshorizont · Gruppe ${g} <span class="small muted">(Test ${seed})</span></h2>
+    <h3>Teil A · Kurzaufgaben (je 1 P)</h3>
+    <table class="druck-tab"><tbody>${x.kurz.map((k,i)=>`<tr><td>${i+1}</td><td><strong>${k.ok}</strong></td><td>${k.q.h||''}</td><td class="small muted">${nm(k.id)}</td></tr>`).join('')}</tbody></table>
+    <h3>Teil B · Pflichtteil (je 6 P)</h3>
+    ${x.basis.map(b=>`<div class="druck-loes"><h4>${++n}. ${b.c.ti} <span class="small muted">${nm(b.id)} · Basis</span></h4>${pts(b.c,false)}</div>`).join('')}
+    <h3>Teil C · Standard (je 8 P)</h3>
+    ${x.standard.map(b=>`<div class="druck-loes"><h4>${++n}. ${b.c.ti} <span class="small muted">${nm(b.id)} · Standard</span></h4>${pts(b.c,true)}</div>`).join('')}
+    <p class="small">Folgefehler werden nicht erneut abgezogen. Richtiges Ergebnis ohne Rechenweg: höchstens die Punkte für Ergebnis und Antwortsatz. Abweichungen in der 4. Stelle durch Zwischenrunden sind richtig.</p>
+    <h3>Notenschlüssel (${MAX} Punkte)</h3>
+    <table class="druck-tab"><thead><tr><th>Note</th><th></th><th>Punkte</th></tr></thead><tbody>${noten().map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+  </article>`;
+}
+
+$('#go').onclick=async()=>{
+  const seed=parseInt($('#seed').value,10);if(!(seed>0)){$('.lek-msg').textContent='Bitte eine Testnummer (Zahl) eingeben.';return}
+  const mods=[...document.querySelectorAll('.lek-mods input:checked')].map(i=>i.value);
+  if(mods.length<4){$('.lek-msg').textContent='Bitte mindestens 4 Module wählen.';return}
+  $('.lek-msg').textContent='Aufgaben werden geladen …';$('#go').disabled=true;
+  try{await load(mods)}catch(e){$('.lek-msg').innerHTML='Die Module konnten nicht geladen werden. Der Testgenerator funktioniert über die Kurs-Website (nicht aus einem lokalen Ordner).';$('#go').disabled=false;return}
+  const plan=build(seed+mods.join('').length*1000,mods);
+  const gs=$('#gruppe').value==='AB'?['A','B']:[$('#gruppe').value];
+  $('#out').innerHTML=gs.map(g=>{const x=group(seed,plan,g);return testHTML(seed,g,x)+($('#mitEH').checked?ehHTML(seed,g,x):'')}).join('');
+  $('.lek-msg').textContent=`Test ${seed} erzeugt (${gs.join(' und ')}). Testnummer notieren!`;$('#go').disabled=false;$('#druck').disabled=false;
+  history.replaceState(null,'','?test='+seed);
+  document.body.classList.add('lek-fertig');
+};
+$('#druck').onclick=()=>setTimeout(()=>window.print(),100);
+if(P.get('test')&&P.has('auto'))$('#go').click();
+})();
+</script>
+</body>
+</html>

@@ -18,6 +18,9 @@ Reine statische Website: kein Build-Schritt, keine Abhängigkeiten außer Google
 | `so-gehts.html` | So funktioniert der Kurs (Ablauf, Stufen, Rundungsregel, Lernstand) |
 | `lehrkraefte.html` | Hinweise für die Lernbegleitung (inkl. Auswertungsregeln des Eingangstests) |
 | `fortschritt.html` | Mein Fortschritt: alle Module × Niveaus mit Status und Datum (begonnen/geschafft) aus dem Browser-Speicher |
+| `abschlusstest.html` | Abschlusstest: Parallelform zum Eingangstest (14 Aufgaben, andere Zahlen), Vergleich mit dem Eingangstest, keine Note |
+| `lehrer-uebersicht.html` | Klassenübersicht für Lehrkräfte: Lernstand per QR-Code scannen oder Code einfügen, Tabelle Module × Stufen, CSV-Export, JSON-Sicherung |
+| `lernerfolgskontrolle.html` | Testgenerator für die benotete Lernerfolgskontrolle (45 min, 44 P, Gruppe A/B, Erwartungshorizont, Notenschlüssel) |
 | `rechenweg.html` | Modul 0: Die sechs Schritte des Rechenwegs, Musterlösung, typische Fehler, Rechenweg-Detektiv, Checkliste |
 | `modul-01.html` | Modul 1: Zahlen & Rechenregeln (inkl. ×10-Anzeige lesen, Rundungsregel, Taschenrechner-Führerschein) |
 | `modul-02.html` | Modul 2: Einheiten umrechnen |
@@ -34,6 +37,8 @@ Reine statische Website: kein Build-Schritt, keine Abhängigkeiten außer Google
 | `material/lerntagebuch-mathe-aufbaukurs.docx` | Lerntagebuch zum Ausdrucken: Übersicht zum Abhaken, 10 Terminseiten mit Reflexion |
 | `assets/fonts.css`, `assets/fonts/` | Schriften lokal (Barlow Semi Condensed, Source Sans 3, STIX Two Text; SIL Open Font License, Lizenztexte im Ordner) |
 | `assets/kurs.css` | Gemeinsames Layout (hell/dunkel) |
+| `assets/lernstand.js` | Lernstand-Code und QR-Code auf „Mein Fortschritt“ |
+| `assets/vendor/` | `qrcode.js` (qrcode-generator, MIT, Kazuhiko Arase) und `jsQR.js` (jsQR, Apache-2.0, Cosmo Wolfe) – unverändert eingebunden |
 | `assets/kurs.js` | Gemeinsame Bausteine: Niveau-Wahl, Schritt-für-Schritt, Trainer, Aufgabengenerator, Lernstand |
 
 ## Auf GitHub Pages veröffentlichen
@@ -60,6 +65,25 @@ Alle Repos eines GitHub-Kontos teilen sich dieselbe Domain – das Präfix `mak-
 Tipps: Jede Rechenaufgabe hat `tips:[t1,t2,t3]` – Tipp 1 Denkanstoß (Leitfrage), Tipp 2 erster Zwischenschritt mit Einheiten, Tipp 3 Anleitung für die letzte Rechnung (ohne Endergebnis). Fehlt `tips`, zeigt die Engine ersatzweise die Lösungsschritte.
 
 Heft-Hinweis: Über der Ergebnis-Eingabe steht „Zuerst ins Heft …“. In `rwe`, `m1`–`m7` muss vor dem Prüfen „Mein Rechenweg steht im Heft“ angehakt werden (Option `heft:'check'`), in M8–M10 nur ein kurzer Hinweis (`heft:'hint'`). Per `K.module({heft:…})` überschreibbar.
+
+### Lernstand an die Lehrkraft (QR-Code)
+
+Auf `fortschritt.html` erzeugt `assets/lernstand.js` einen Code, der als QR-Code angezeigt oder als Text kopiert wird:
+
+```
+MAK1~Name~Klasse~JJJJMMTT~rw~m1~…~m10~Eingangstest~Abschlusstest
+```
+
+- Name, Klasse: URL-kodiert (`~` → `%7E`); Datum = Erzeugungsdatum
+- `rw`: 0 offen, 1 angefangen, 2 geschafft
+- `m1`…`m10`: je drei Ziffern für Basis, Standard, Vertiefung (0/1/2)
+- Eingangstest: `Punkte.Max.Stufe` (übersprungen: `x.0.Stufe`), Abschlusstest: `Punkte.Max`; fehlt: `-`
+
+`lehrer-uebersicht.html` liest den Code per Kamera (jsQR, nur über https bzw. die Website) oder per Einfügen und speichert ihn im Browser der Lehrkraft (`mak-lehrer`). Es werden keine Daten an einen Server geschickt.
+
+### Testgenerator
+
+`lernerfolgskontrolle.html` lädt die gewählten Module unsichtbar mit `?export=1` und übernimmt deren Trainer- und Aufgabengeneratoren (`K.module` ruft dann `parent.MAK_EXPORT(cfg)` auf). Die Zufallszahlen kommen aus der Testnummer (mulberry32), daher erzeugt dieselbe Nummer immer denselben Test. Funktioniert nur über die Website, nicht über `file://`.
 
 Eine Stufe gilt als geschafft bei 5 Trainer-Aufgaben (erster Versuch richtig) und 3 gelösten Rechenaufgaben (ohne Lösungsanzeige).
 
