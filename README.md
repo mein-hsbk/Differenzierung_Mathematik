@@ -19,7 +19,7 @@ Reine statische Website: kein Build-Schritt, keine Abhängigkeiten außer Google
 | `lehrkraefte.html` | Hinweise für die Lernbegleitung (inkl. Auswertungsregeln des Eingangstests) |
 | `fortschritt.html` | Mein Fortschritt: alle Module × Niveaus mit Status und Datum (begonnen/geschafft) aus dem Browser-Speicher |
 | `abschlusstest.html` | Abschlusstest: Parallelform zum Eingangstest (14 Aufgaben, andere Zahlen), Vergleich mit dem Eingangstest, keine Note |
-| `lehrer-uebersicht.html` | Klassenübersicht für Lehrkräfte: Lernstand per QR-Code scannen oder Code einfügen, Tabelle Module × Stufen, CSV-Export, JSON-Sicherung |
+| `lehrer-uebersicht.html` | Klassenübersicht für Lehrkräfte: Lernstand per QR-Code scannen, Code einfügen oder die Antwort-Excel des Forms-Formulars (.xlsx/.csv) laden, Tabelle Module × Stufen, CSV-Export, JSON-Sicherung |
 | `lernerfolgskontrolle.html` | Testgenerator für die benotete Lernerfolgskontrolle (45 min, 44 P, Gruppe A/B, Erwartungshorizont, Notenschlüssel) |
 | `rechenweg.html` | Modul 0: Die sechs Schritte des Rechenwegs, Musterlösung, typische Fehler, Rechenweg-Detektiv, Checkliste |
 | `modul-01.html` | Modul 1: Zahlen & Rechenregeln (inkl. ×10-Anzeige lesen, Rundungsregel, Taschenrechner-Führerschein) |

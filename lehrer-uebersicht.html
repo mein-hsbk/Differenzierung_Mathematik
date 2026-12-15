@@ -29,6 +29,7 @@
     <button class="btn ghost" id="cam-stop" type="button" hidden>Scannen beenden</button>
     <button class="btn ghost" id="paste-open" type="button">Code einfügen</button>
     <button class="btn ghost" id="send-open" type="button">An Laptop senden</button>
+    <label class="btn ghost lu-file">Forms-Excel laden<input type="file" id="import" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" multiple hidden></label>
   </div>
   <div class="lu-cam" hidden><video id="cam" playsinline muted></video><div class="lu-frame" aria-hidden="true"></div></div>
   <p class="lu-toast" role="status" aria-live="polite"></p>
@@ -42,7 +43,7 @@
     <p class="small muted lu-send-info"></p>
   </div>
   <div class="lu-paste" hidden>
-    <label for="paste">Ein oder mehrere Codes (je Zeile einer), z. B. aus IServ-Nachrichten:</label>
+    <label for="paste">Ein oder mehrere Codes (je Zeile einer), z. B. aus IServ-Nachrichten oder die kopierte Spalte aus der Forms-Excel:</label>
     <textarea id="paste" rows="4" placeholder="MAK1~…"></textarea>
     <div class="row"><button class="btn" id="paste-ok" type="button">Übernehmen</button></div>
   </div>
@@ -76,6 +77,7 @@
       <li>Im Code stehen nur der von den Lernenden eingetragene Name (Vorname + Initial empfohlen), die Klasse, das Datum, die begonnenen/geschafften Stufen und die Testergebnisse.</li>
       <li>Ein neuer Scan derselben Person (gleicher Name und Klasse) ersetzt den alten Eintrag.</li>
       <li>Die Kamera braucht die Kurs-Website (https) oder Chrome/Edge. Ohne Kamera: Lernende kopieren den Text unter dem QR-Code und schicken ihn dir, du fügst ihn über „Code einfügen“ ein.</li>
+      <li><strong>Über das Formular gesendet:</strong> Die Antworten stehen in der Excel-Tabelle deines Microsoft-Forms-Formulars. Lade sie in Excel herunter (Datei → Kopie speichern/herunterladen) und wähle hier „Forms-Excel laden“, oder markiere in Excel die Spalte mit den Codes, kopiere sie und füge sie über „Code einfügen“ ein. Doppelte und ältere Stände werden automatisch übersprungen.</li>
       <li>Am Schuljahresende „Alle löschen“.</li>
     </ul>
   </details>
@@ -166,6 +168,42 @@ function scan(){
 $('#paste-open').onclick=()=>{const p=$('.lu-paste');p.hidden=!p.hidden;$('.lu-send').hidden=true;if(!p.hidden)$('#paste').focus()};
 $('#paste-ok').onclick=()=>{const lines=$('#paste').value.split(/\s+/).filter(x=>x.startsWith('MAK1'));let n=0;
   lines.forEach(l=>{if(add(l,true))n++});render();toast(n?`✓ ${n} Code${n>1?'s':''} übernommen`:'Kein gültiger Code gefunden.',!!n);if(n)$('#paste').value=''};
+
+/* ---------- Forms-Excel / CSV laden ---------- */
+/* Holt alle Lernstand-Codes aus Text (CSV/TXT) oder einer .xlsx-Datei (ZIP mit XML). */
+const codesIn=t=>(String(t).match(/MAK1~[^\s"';,<]+/g)||[]);
+const xmlText=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+async function unzipTexts(buf){            /* liest alle XML-Dateien eines ZIP (xlsx) als Text */
+  const v=new DataView(buf),u8=new Uint8Array(buf),out=[];
+  let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('kein ZIP');
+  let p=v.getUint32(e+16,true);const n=v.getUint16(e+10,true);
+  for(let i=0;i<n;i++){
+    const meth=v.getUint16(p+10,true),csize=v.getUint32(p+20,true),fl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+fl));p+=46+fl+xl+cl;
+    if(!/^xl\/(sharedStrings|worksheets\/[^/]+)\.xml$/.test(name))continue;
+    const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=u8.subarray(start,start+csize);
+    let raw;if(meth===0)raw=data;else if(meth===8){raw=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else continue;
+    out.push(xmlText(new TextDecoder().decode(raw)));
+  }
+  return out.join('\n');
+}
+async function importFile(f){
+  if(/\.xlsx$/i.test(f.name)){
+    if(!window.DecompressionStream)throw new Error('Dieser Browser kann keine .xlsx lesen – bitte Chrome, Edge oder Firefox nutzen oder die Spalte kopieren und einfügen.');
+    return codesIn(await unzipTexts(await f.arrayBuffer()));
+  }
+  return codesIn(await f.text());
+}
+$('#import').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  let found=0;const upd=new Set();
+  try{for(const f of files){const codes=await importFile(f);found+=codes.length;
+      /* älteste zuerst, damit der neueste Stand gewinnt */
+      codes.map(c=>[c,K.LS.decode(c)]).filter(x=>x[1]).sort((a,b)=>a[1].date.localeCompare(b[1].date)).forEach(([c])=>{const d=db(),o=K.LS.decode(c),old=d.e[keyOf(Object.assign(o,{name:o.name||'(ohne Namen)'}))];
+        if(!old||old.date<o.date||(old.date===o.date&&old.code!==c)){if(add(c,true))upd.add(keyOf(o))}})}const n=upd.size;
+    render();toast(found?`✓ ${found} Code${found>1?'s':''} gefunden – ${n} Lernende neu oder aktualisiert`:'In der Datei wurde kein Lernstand-Code gefunden.',!!found);
+  }catch(err){toast('Datei konnte nicht gelesen werden: '+(err&&err.message||err))}
+};
 
 /* ---------- An Laptop senden ---------- */
 const fresh=()=>{const d=db();return Object.values(d.e).filter(o=>!d.sent||(o.scanned||'')>d.sent)};
