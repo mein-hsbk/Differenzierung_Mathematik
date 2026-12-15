@@ -13,6 +13,12 @@ const ST={offen:0,angefangen:1,geschafft:2};
 const enc=s=>encodeURIComponent(String(s||'').trim()).replace(/~/g,'%7E');
 const dec=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
 
+/* Microsoft-Forms-Formular der Lehrkraft (vorausgefüllter Link, Feld „Lernstand-Code“).
+   Die Antworten landen in der Excel-Tabelle des Formulars. Leer lassen = Button ausblenden. */
+L.FORM_URL='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=A-9WgARbukSM4xeJyhaH7YWr8tNoxjBGgcluM0pT40BUNjMzRUNESllWWkRJVUhPWFA4V0k3MlI0Mi4u';
+L.FORM_FIELD='r057ebd710d2d449893b0cb459b1e7dc1';
+L.formLink=code=>L.FORM_URL?`${L.FORM_URL}&${L.FORM_FIELD}=${encodeURIComponent(code)}`:'';
+
 L.me=()=>K.load('me');
 L.setMe=(name,klasse)=>K.save('me',{name:String(name||'').trim().slice(0,40),klasse:String(klasse||'').trim().slice(0,12)});
 
@@ -68,7 +74,14 @@ L.mount=host=>{
     <div class="ls-out" hidden>
       <div class="ls-qr"></div>
       <div class="ls-side">
-        <p><strong>Zeig diesen Code deiner Lehrkraft.</strong> Sie scannt ihn mit ihrem Gerät – fertig.</p>
+        <div class="ls-send" hidden>
+          <p><strong>Schick deinen Lernstand an deine Lehrkraft.</strong> Es öffnet sich ein Formular, dein Code ist schon eingetragen. Melde dich mit deinem Schulkonto an und klicke auf „Absenden“.</p>
+          <div class="row"><a class="btn" id="ls-send" target="_blank" rel="noopener">An Lehrkraft senden</a></div>
+          <p class="small">Oder zeig den QR-Code deiner Lehrkraft. Sie scannt ihn mit ihrem Gerät.</p>
+        </div>
+        <div class="ls-noform">
+          <p><strong>Zeig diesen Code deiner Lehrkraft.</strong> Sie scannt ihn mit ihrem Gerät – fertig.</p>
+        </div>
         <p class="small">Kein Scanner zur Hand? Kopiere den Text und schick ihn deiner Lehrkraft, zum Beispiel über IServ.</p>
         <code class="ls-code"></code>
         <div class="row"><button class="btn ghost" id="ls-copy" type="button">Text kopieren</button></div>
@@ -82,6 +95,7 @@ L.mount=host=>{
     $('.ls-msg').hidden=true;L.setMe(n,k);
     const code=L.encode();
     $('.ls-qr').innerHTML=L.qrSvg(code,300);$('.ls-code').textContent=code;$('.ls-out').hidden=false;
+    const link=L.formLink(code);$('.ls-send').hidden=!link;$('.ls-noform').hidden=!!link;if(link)$('#ls-send').href=link;
     $('.ls-out').scrollIntoView({behavior:'smooth',block:'nearest'});
   };
   $('#ls-copy').onclick=()=>{const c=$('.ls-code').textContent;
