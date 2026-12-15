@@ -37,7 +37,7 @@ Reine statische Website: kein Build-Schritt, keine Abhängigkeiten außer Google
 | `material/lerntagebuch-mathe-aufbaukurs.docx` | Lerntagebuch zum Ausdrucken: Übersicht zum Abhaken, 10 Terminseiten mit Reflexion |
 | `assets/fonts.css`, `assets/fonts/` | Schriften lokal (Barlow Semi Condensed, Source Sans 3, STIX Two Text; SIL Open Font License, Lizenztexte im Ordner) |
 | `assets/kurs.css` | Gemeinsames Layout (hell/dunkel) |
-| `assets/lernstand.js` | Lernstand-Code und QR-Code auf „Mein Fortschritt“ |
+| `assets/lernstand.js` | Lernstand-Code, QR-Code und Button „An Lehrkraft senden“ (vorausgefülltes Microsoft-Forms-Formular, Adresse in `L.FORM_URL`/`L.FORM_FIELD`) auf „Mein Fortschritt“ |
 | `assets/vendor/` | `qrcode.js` (qrcode-generator, MIT, Kazuhiko Arase) und `jsQR.js` (jsQR, Apache-2.0, Cosmo Wolfe) – unverändert eingebunden |
 | `assets/kurs.js` | Gemeinsame Bausteine: Niveau-Wahl, Schritt-für-Schritt, Trainer, Aufgabengenerator, Lernstand |
 
